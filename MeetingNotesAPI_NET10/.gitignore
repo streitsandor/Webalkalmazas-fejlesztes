@@ -36,3 +36,12 @@
 *.log
 *.bak
 *.zip
+
+**/runtimes/
+**/*.dll
+**/*.pdb
+**/*.exe
+**/*.deps.json
+**/*.runtimeconfig*.json
+**/*.staticwebassets.*.json
+**/MeetingNotesAPI.xml
