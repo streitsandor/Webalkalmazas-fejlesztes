@@ -88,7 +88,8 @@
     const isJson = (response.headers.get('content-type') || '').includes('json');
     const data = isJson ? await response.json().catch(() => ({})) : await response.text();
     if (!response.ok) {
-      if (response.status === 401 && !path.startsWith('/auth/') && state.session) showLogin();
+      // 401-es hiba vizsgálat
+      if (response.status === 401 && !path.startsWith('/auth/') && !path.startsWith('/statistics/') && state.session) showLogin();
       const error = new Error(detailMessage(data, `HTTP ${response.status}`));
       error.code = data?.code || ''; error.status = response.status;
       throw error;
@@ -193,51 +194,46 @@
     $(error ? 'authSuccess' : 'loginError').hidden = true;
   }
 
-  let RequestVersion = 0;
-  async function loadCount() {
-    if (!state.session) return;
-    const requestVersion = ++RequestVersion;
-    const session = state.session;
-    const count = $('MeetingCount');
-    const status = $('Status');
-    count.textContent = '—';
-    status.textContent = 'Betöltés…';
-    $('Refresh').disabled = true;
-    try {
-      const to = new Date();
-      const from = new Date(to.getTime() - 30 * 24 * 60 * 60 * 1000);
-      const query = new URLSearchParams({ fromUtc: from.toISOString(), toUtc: to.toISOString() });
-      const result = await api(`/statistics/meetings?${query}`);
-      if (requestVersion !== RequestVersion || state.session !== session) return;
-      if (!Array.isArray(result?.records)) throw new Error('Az API válasza nem tartalmaz records tömböt.');
-      count.textContent = String(result.records.length);
-      status.textContent = 'Sikeresen lekérve az API-ból.';
-    } catch (error) {
-      if (requestVersion !== RequestVersion || state.session !== session) return;
-      status.textContent = 'Nem sikerült betölteni: ' + (error.message || 'Ismeretlen hiba');
-    } finally {
-      if (requestVersion === RequestVersion) $('Refresh').disabled = false;
-    }
-  }
+  // Statisztika nézet
+  let statisticsDashboard = null;
 
+  // Belépési felület megnyitása, korábbi adatok törlése
   function showLogin(mode = 'login') {
     $('loginBackdrop').hidden = false;
     $('loginBackdrop').style.display = 'grid';
+
     authMode(mode);
-    if (mode === 'change') return; // a bejelentkezett felhasználó profilja marad
+
+    if (mode === 'change')
+      return;
+
     state.session = null;
-    RequestVersion++;
-    $('MeetingCount').textContent = '—';
-    $('Status').textContent = 'Bejelentkezés szükséges.';
-    $('Refresh').disabled = false;
-    state.currentJob = null; state.currentJobId = null; state.people = []; state.recent = [];
-    state.lastSegments = []; state.transcript = ''; state.summary = '';
-    $('jobDetail').hidden = true; $('sampleManager').hidden = true;
+    // Kártya pucolása
+    statisticsDashboard?.reset();
+    state.currentJob = null;
+    state.currentJobId = null;
+    state.people = [];
+    state.recent = [];
+    state.lastSegments = [];
+    state.transcript = '';
+    state.summary = '';
+
+    $('jobDetail').hidden = true;
+    $('sampleManager').hidden = true;
+
     renderJobLists();
     closeStream();
-    if (state.pollTimer) clearInterval(state.pollTimer);
-    if (state.refreshTimer) clearInterval(state.refreshTimer);
+
+    if (state.pollTimer) {
+      clearInterval(state.pollTimer);
+    }
+
+    if (state.refreshTimer) {
+      clearInterval(state.refreshTimer);
+    }
   }
+
+  // Sikeres bejelentkezés, felület visszaállítása
   function hideLogin(session) {
     state.session = session;
     $('loginBackdrop').hidden = true;
@@ -246,12 +242,28 @@
     $('tenantName').textContent = session.email || '—';
     $('userAvatar').textContent = (session.client || 'M').trim()[0].toLocaleUpperCase('hu-HU');
     $('stateTenant').textContent = 'Egy központi API-kulcs';
-    loadRecent(); renderJobLists();
+
+    loadRecent();
+    renderJobLists();
     refreshMyMeetings();
     refreshAll();
-    if (state.refreshTimer) clearInterval(state.refreshTimer);
-    state.refreshTimer = setInterval(() => { if (state.session) refreshSystem(false); }, 20000);
+
+    // Munkamenet adatok frissítése
+    if (state.view === 'statistics') {
+      statisticsDashboard?.refresh();
+    }
+
+    if (state.refreshTimer) {
+      clearInterval(state.refreshTimer);
+    }
+
+    state.refreshTimer = setInterval(() => {
+      if (state.session) {
+        refreshSystem(false);
+      }
+    }, 20000);
   }
+
   async function login(e) {
     e.preventDefault();
     $('loginButton').disabled = true;
@@ -327,6 +339,7 @@
     try { const session = await api('/auth/me'); hideLogin(session); }
     catch { showLogin(); }
   }
+  // Nézet váltás, tisztítás
   function nav(view) {
     if (!titles[view]) return;
     state.view = view;
@@ -334,7 +347,14 @@
     all('[data-nav]').forEach(el => el.classList.toggle('is-active', el.dataset.nav === view));
     $('breadcrumbCurrent').textContent = titles[view];
     $('sidebar').classList.remove('is-open');
-    if (view === 'statistics') loadCount();
+
+    // Oldal váltáskor lekérdezés leállítása
+    if (view === 'statistics') {
+      statisticsDashboard?.refresh();
+    } else {
+      statisticsDashboard?.hide();
+    }
+
     if (view === 'people') loadPeople();
     if (view === 'system') refreshSystem();
     if (view === 'results' && state.currentJobId) $('lookupJob').value = state.currentJobId;
@@ -1087,7 +1107,6 @@
     $('closeChange').addEventListener('click', () => { $('loginBackdrop').hidden = true; $('loginBackdrop').style.display = 'none'; });
     all('[data-auth-mode]').forEach(button => button.addEventListener('click', () => authMode(button.dataset.authMode)));
     $('logoutBtn').addEventListener('click', logout);
-    $('Refresh').addEventListener('click', loadCount);
     $('connectionPill').addEventListener('click', () => nav('system'));
     $('menuBtn').addEventListener('click', () => $('sidebar').classList.toggle('is-open'));
     document.addEventListener('change', ev => {
@@ -1161,7 +1180,32 @@
     $('refreshSystem').addEventListener('click', () => refreshSystem(true));
     window.addEventListener('beforeunload', () => { stopJobMonitoring(); stopRecorderTracks(); });
   }
+  // Indításkor létrehozza a statisztika modult és beköti a közös eseményeket.
   function start() {
+
+    // A modul saját DOM-kezelést kap, az API-hívást azonban a közös kliens végzi.
+    statisticsDashboard = window.MeetingStatistics.createDashboard({
+      root: document.querySelector('[data-view="statistics"]'),
+      isAuthenticated: () => Boolean(state.session),
+      // A dátumszűrő alapján lekéri a statisztikát, és továbbadja a megszakítási jelet.
+      fetchStatistics: (fromUtc, toUtc, signal) => {
+        const query = new URLSearchParams({ fromUtc, toUtc });
+
+        // Statisztikai 401 esetén külön ellenőrizzük, hogy a munkamenet valóban lejárt-e.
+        return api(`/statistics/meetings?${query}`, { signal }).catch(async error => {
+          if (error.status === 401 && state.session) {
+            // Csak valóban lejárt munkamenetnél jelenjen meg a belépési felület.
+            try {
+              await api('/auth/me', { signal });
+            } catch (sessionError) {
+              if (sessionError.status === 401 && state.session) showLogin();
+            }
+          }
+          throw error;
+        });
+      }
+    });
+
     setupListeners();
     $('releaseStamp').textContent = 'HTML ' + RELEASE;
     $('todayDate').textContent = new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());

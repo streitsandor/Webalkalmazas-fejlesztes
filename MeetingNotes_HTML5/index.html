@@ -9,9 +9,11 @@
   <title>MeetingNotes – Megbeszélések intelligensen</title>
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/site.css?v=174rc2single3">
+  <link rel="stylesheet" href="./css/statistics.css?v=2">
   <!-- A külön weboldal kizárólag a MeetingNotesAPI-t hívja; nincs benne API-kulcs. -->
   <script src="./js/config.js" defer></script>
   <script src="./js/markdown.js?v=174rc2single3" defer></script>
+  <script src="./js/statistics.js?v=2" defer></script>
   <script src="./js/app.js?v=174rc2single3" defer></script>
 </head>
 
@@ -32,6 +34,9 @@
     </symbol>
     <symbol id="i-file" viewBox="0 0 24 24">
       <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7M8 14h8M8 18h6" />
+    </symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24">
+      <path d="M3 3v18h18M7 17v-6m5 6V7m5 10V4" />
     </symbol>
     <symbol id="i-users" viewBox="0 0 24 24">
       <circle cx="9" cy="8" r="3" />
@@ -121,7 +126,7 @@
             <use href="#i-file" />
           </svg><span>Átiratok és összesítők</span></button>
         <button class="nav-link" data-nav="statistics"><svg>
-            <use href="#i-file" />
+            <use href="#i-chart" />
           </svg><span>Statisztika</span></button>
         <button class="nav-link" data-nav="people"><svg>
             <use href="#i-users" />
@@ -385,31 +390,128 @@
           </div>
         </section>
 
-        <!-- Statiszika oldal -->
-        <section class="view" data-view="statistics" aria-labelledby="statisticsTitle">
-          <div class="page-heading">
-            <span class="eyebrow">ÁTIRAT ÉS STATISZTIKA</span>
-            <h1 id="statisticsTitle">Statisztika</h1>
-            <p>Az elmúlt 30 napban létrehozott saját megbeszélések száma.</p>
+        <!-- Statisztika modul -->
+        <section class="view statistics-module" data-view="statistics" aria-labelledby="statisticsTitle">
+
+          <div class="sm-header">
+            <div class="sm-header-copy">
+              <span class="eyebrow">MEETINGNOTES / ELEMZÉS</span>
+              <h1 id="statisticsTitle">Statisztika</h1>
+              <p>Kövesd nyomon a megbeszélések alakulását és a feldolgozási folyamat állapotát.</p>
+            </div>
           </div>
-          <div class="stats-grid">
-            <article class="stat-card">
-              <div class="stat-icon soft-green"><svg>
-                  <use href="#i-file" />
-                </svg></div>
+
+          <div class="sm-filters" aria-label="Statisztikai szűrők">
+            <div class="sm-filter-head">
               <div>
-                <span>Megbeszélések (30 nap)</span>
-                <b id="MeetingCount">—</b>
-                <small>A létrehozás dátuma alapján</small>
+                <span class="sm-overline">IDŐSZAK KIVÁLASZTÁSA</span>
+                <p>Az adatok a megbeszélések létrehozásának napja szerint jelennek meg.</p>
               </div>
+              <div class="sm-presets" role="group" aria-label="Gyors időszakválasztó">
+                <button type="button" class="sm-preset" data-statistics-range="7">7 nap</button>
+                <button type="button" class="sm-preset is-selected" data-statistics-range="30">30 nap</button>
+                <button type="button" class="sm-preset" data-statistics-range="90">90 nap</button>
+              </div>
+            </div>
+
+            <div class="sm-filter-fields">
+
+              <label class="sm-field">Kezdődátum
+                <input type="date" id="statisticsFrom" required>
+              </label>
+
+              <label class="sm-field">Záródátum
+                <input type="date" id="statisticsTo" required>
+              </label>
+
+              <label class="sm-field">Bontás
+                <select id="statisticsGrouping">
+                  <option value="day">Napi</option>
+                  <option value="week">Heti</option>
+                  <option value="month">Havi</option>
+                </select>
+              </label>
+
+              <button type="button" class="btn btn-primary sm-refresh" id="statisticsRefresh">
+                <svg aria-hidden="true">
+                  <use href="#i-refresh" />
+                </svg>
+                Frissítés
+              </button>
+            </div>
+          </div>
+
+          <div class="sm-metrics" aria-label="Összesített mutatók">
+
+            <article class="sm-metric sm-metric-featured">
+              <span class="sm-metric-label">Összes megbeszélés</span>
+              <strong class="sm-metric-value" id="statisticsTotal">—</strong>
+              <span class="sm-metric-note">A kiválasztott időszakban</span>
+              <svg class="sm-metric-decoration" viewBox="0 0 115 68" aria-hidden="true">
+                <path d="M2 63 26 44l22 10 20-30 20 12 23-33" />
+              </svg>
+            </article>
+
+            <article class="sm-metric">
+              <span class="sm-metric-label">Elkészült</span>
+              <strong class="sm-metric-value" id="statisticsCompleted">—</strong>
+              <span class="sm-metric-note">Sikeres feldolgozás</span>
+            </article>
+
+            <article class="sm-metric">
+              <span class="sm-metric-label">Aktív folyamatok</span>
+              <strong class="sm-metric-value" id="statisticsProgress">—</strong>
+              <span class="sm-metric-note">Várakozó és futó feladatok</span>
+            </article>
+
+            <article class="sm-metric">
+              <span class="sm-metric-label">Elkészülési arány</span>
+              <strong class="sm-metric-value" id="statisticsRate">—</strong>
+              <span class="sm-metric-note">Az összes rekord arányában</span>
             </article>
           </div>
-          <div class="panel padded">
-            <p id="Status" role="status" aria-live="polite">A szám betöltéshez nyisd meg ezt a menüpontot.</p>
-            <button type="button" class="btn btn-soft" id="Refresh">Frissítés</button>
+
+          <div class="sm-visuals">
+
+            <article class="sm-panel sm-timeline">
+              <div class="sm-panel-heading">
+                <div>
+                  <span class="sm-overline">AKTIVITÁS</span>
+                  <h2>Megbeszélések időben</h2>
+                </div>
+                <span class="sm-panel-tag">Létrehozott rekordok</span>
+              </div>
+
+              <div class="sm-trend-scroll" tabindex="0" aria-label="Megbeszélések időbeli eloszlása, vízszintesen görgethető">
+                <div class="sm-trend" id="statisticsTrend" role="img" aria-label="Megbeszélésszám időbeli diagramja"></div>
+              </div>
+
+              <p class="sm-panel-foot">A diagram a választott napi, heti vagy havi bontásban jelenik meg.</p>
+            </article>
+
+            <article class="sm-panel sm-distribution">
+              <div class="sm-panel-heading">
+                <div>
+                  <span class="sm-overline">FELDOLGOZÁS</span>
+                  <h2>Állapotok megoszlása</h2>
+                </div>
+              </div>
+
+              <div class="sm-status-bar" id="statisticsStatusBar" aria-hidden="true"></div>
+
+              <div class="sm-status-list" id="statisticsStatuses" aria-label="Státuszok és darabszámok"></div>
+            </article>
           </div>
+
+          <div class="sm-footer" role="status" aria-live="polite">
+            <span class="sm-feedback-dot" aria-hidden="true"></span>
+            <div>
+              <p id="statisticsFeedback">Az adatok a Statisztika megnyitásakor töltődnek be.</p>
+            </div>
+          </div>
+          <p class="sm-empty-banner" id="statisticsEmpty" hidden>A kiválasztott időszakban nincs megbeszélés. Módosítsd a dátumokat, vagy válassz hosszabb időszakot.</p>
+
         </section>
-        <!-- Statisztika oldal VÉGE -->
 
         <section class="view" data-view="people" aria-labelledby="peopleTitle">
           <div class="page-heading"><span class="eyebrow">BESZÉLŐK ÉS HANGPROFILOK</span>

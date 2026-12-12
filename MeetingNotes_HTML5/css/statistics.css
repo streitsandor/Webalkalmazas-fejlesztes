@@ -1,0 +1,450 @@
+/* Statisztika modul */
+.statistics-module {
+  --stat-border: #e0ebe0;
+  --stat-muted: #78907e;
+  --stat-shadow: 0 10px 28px rgb(19 74 40 / 5%);
+  color: #173c2a;
+}
+
+/* Fejléc */
+.sm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 165px;
+  margin-bottom: 20px;
+  padding: 28px 32px;
+  border: 1px solid #dcecdc;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #f8fdf6, #e6f5e8);
+}
+
+.sm-header h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(29px, 3.2vw, 40px);
+  letter-spacing: -1px;
+}
+
+.sm-header p {
+  max-width: 470px;
+  margin: 0;
+  color: #67846c;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.sm-overline {
+  display: block;
+  color: #469365;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+/* Időszak és bontás */
+.sm-filters,
+.sm-metric,
+.sm-panel {
+  border: 1px solid var(--stat-border);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: var(--stat-shadow);
+}
+
+.sm-filters {
+  margin-bottom: 18px;
+  padding: 22px 24px;
+}
+
+.sm-filter-head,
+.sm-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sm-filter-head {
+  margin-bottom: 20px;
+}
+
+.sm-filter-head p,
+.sm-panel-foot {
+  margin: 7px 0 0;
+  color: var(--stat-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.sm-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f0f7ef;
+}
+
+.sm-preset {
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #547961;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sm-preset.is-selected {
+  background: #fff;
+  color: #135834;
+  box-shadow: 0 2px 8px #0f613219;
+}
+
+.sm-filter-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.sm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: #466f50;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sm-field input,
+.sm-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #dbe8dd;
+  border-radius: 10px;
+  background: #fcfffc;
+  color: #17442c;
+  color-scheme: light;
+  font: inherit;
+  font-size: 12px;
+}
+
+.sm-field input:focus-visible,
+.sm-field select:focus-visible,
+.sm-preset:focus-visible,
+.sm-refresh:focus-visible {
+  outline: 2px solid #309962;
+  outline-offset: 2px;
+}
+
+.sm-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.sm-refresh svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Összesítő számok */
+.sm-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.sm-metric {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 148px;
+  padding: 22px;
+  overflow: hidden;
+}
+
+.sm-metric-featured {
+  border-color: #287c4f;
+  background: linear-gradient(135deg, #115937, #218b53);
+}
+
+.sm-metric-label,
+.sm-metric-note {
+  position: relative;
+  z-index: 1;
+  color: #71917c;
+  font-size: 11px;
+}
+
+.sm-metric-label {
+  font-weight: 700;
+}
+
+.sm-metric-value {
+  position: relative;
+  z-index: 1;
+  margin: 14px 0 9px;
+  color: #183f2c;
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sm-metric-note {
+  margin-top: auto;
+  color: #8ca392;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.sm-metric-featured .sm-metric-value {
+  color: #fff;
+}
+
+.sm-metric-featured .sm-metric-label,
+.sm-metric-featured .sm-metric-note {
+  color: #d7f0dc;
+}
+
+.sm-metric-decoration {
+  position: absolute;
+  right: -9px;
+  bottom: 10px;
+  width: 116px;
+  fill: none;
+  stroke: #a4e7b64f;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Idősor és állapotok */
+.sm-visuals {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(270px, 1fr);
+  gap: 16px;
+}
+
+.sm-panel {
+  min-width: 0;
+  padding: 24px;
+}
+
+.sm-panel-heading {
+  margin-bottom: 22px;
+}
+
+.sm-panel-heading h2 {
+  margin: 7px 0 0;
+  font-size: 17px;
+}
+
+.sm-panel-tag {
+  padding: 7px 9px;
+  border: 1px solid #e0eee2;
+  border-radius: 8px;
+  background: #f5faf5;
+  color: #6e9076;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.sm-trend-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+}
+
+.sm-trend {
+  display: flex;
+  justify-content: space-between;
+  width: max-content;
+  min-width: 100%;
+  min-height: 230px;
+  gap: 5px;
+}
+
+.sm-trend-item {
+  display: grid;
+  grid-template-rows: 20px 165px 32px;
+  justify-items: center;
+  gap: 5px;
+  width: 30px;
+  flex: 0 0 30px;
+}
+
+.sm-trend-value {
+  color: #417d56;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sm-trend-track {
+  display: flex;
+  align-items: flex-end;
+  align-self: stretch;
+  width: 21px;
+  border-bottom: 1px solid #cbdccc;
+  background: linear-gradient(to top, #ecf5ed 1px, transparent 1px) 0 0 / 100% 25%;
+}
+
+.sm-trend-bar {
+  width: 100%;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(#47bb79, #1b7b49);
+}
+
+.sm-trend-label {
+  width: 54px;
+  color: #849a86;
+  font-size: 9px;
+  text-align: center;
+  white-space: nowrap;
+  transform: rotate(-35deg) translateX(-6px);
+  transform-origin: center top;
+}
+
+.sm-empty {
+  margin: auto;
+  color: #819987;
+  font-size: 12px;
+  text-align: center;
+}
+
+.sm-status-bar {
+  display: flex;
+  height: 15px;
+  margin: 4px 0 23px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #eef4ed;
+}
+
+.sm-status-list {
+  display: grid;
+}
+
+.sm-status-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px 44px;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf2ed;
+  color: #65816b;
+  font-size: 11px;
+}
+
+.sm-status-row:last-child {
+  border-bottom: 0;
+}
+
+.sm-status-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sm-status-dot {
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 3px;
+}
+
+.sm-status-row strong {
+  color: #1b5634;
+  font-size: 12px;
+  text-align: right;
+}
+
+.sm-status-row small {
+  color: #97a79a;
+  font-size: 10px;
+  text-align: right;
+}
+
+.sm-completed {
+  background: #239f61;
+}
+
+.sm-running {
+  background: #5da8e4;
+}
+
+.sm-queued {
+  background: #ecc56b;
+}
+
+.sm-failed {
+  background: #df7065;
+}
+
+.sm-cancelled {
+  background: #9c8ec7;
+}
+
+.sm-unknown {
+  background: #a5b1aa;
+}
+
+/* Betöltés, hibák és üres állapot */
+.sm-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid #e0eee2;
+  border-radius: 13px;
+  background: #f5faf5;
+}
+
+.sm-feedback-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #43a66a;
+}
+
+.sm-footer p {
+  margin: 0 0 4px;
+  color: #327046;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.sm-footer p.is-error {
+  color: #af473d;
+}
+
+.sm-footer small {
+  color: #7a9680;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.sm-empty-banner {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px dashed #cfe0d3;
+  border-radius: 12px;
+  background: #fbfefb;
+  color: #69836f;
+  font-size: 12px;
+}
