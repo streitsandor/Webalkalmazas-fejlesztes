@@ -17,6 +17,7 @@
   // Állapot kódok
   const STATUS_ALIASES = {
     done: 'completed',
+    completed_with_errors: 'failed',
     processing: 'running',
     waiting: 'queued',
     pending: 'queued',

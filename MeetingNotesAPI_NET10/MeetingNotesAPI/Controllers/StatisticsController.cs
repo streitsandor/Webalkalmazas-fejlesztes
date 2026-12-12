@@ -72,6 +72,7 @@ public sealed class StatisticsController(MeetingNotesAuthDbContext db, OmegaAiGa
             return status.GetString()?.ToLowerInvariant() switch
             {
                 "completed" or "done" => "completed",                   // Kész
+                "completed_with_errors" => "failed",                     // Hibával zárult, nem teljesen sikeres
                 "queued" or "waiting" or "pending" => "queued",         // Várakozik
                 "running" or "processing" => "running",                 // Folyamatban
                 "failed" or "error" => "failed",                        // Hibás
